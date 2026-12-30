@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Клуб Амира</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23d4af37'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='900' text-anchor='middle' fill='%2307080c'%3EA%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #07080c;
@@ -270,29 +271,37 @@
       }
 
       function copyText(text, msg) {
-        var fallbackCopy = function () {
+        var syncCopy = function () {
           try {
             var ta = document.createElement('textarea');
             ta.value = text;
             ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
             ta.style.left = '-9999px';
+            ta.style.opacity = '0';
             document.body.appendChild(ta);
+            ta.focus();
             ta.select();
             ta.setSelectionRange(0, text.length);
             var ok = document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast(ok ? msg : 'Скопируй вручную: ' + text);
+            return ok;
           } catch (_) {
-            showToast('Скопируй вручную: ' + text);
+            return false;
           }
         };
+        if (syncCopy()) {
+          showToast(msg);
+          return;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             showToast(msg);
-          }, fallbackCopy);
+          }, function () {
+            showToast('Скопируй вручную: ' + text);
+          });
         } else {
-          fallbackCopy();
+          showToast('Скопируй вручную: ' + text);
         }
       }
 
